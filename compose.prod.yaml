@@ -1,0 +1,108 @@
+# Production on a single server: docker compose -f compose.prod.yaml --env-file .env.prod up -d
+name: impulso-facturas-prod
+
+x-app: &app
+  build: .
+  image: impulso-facturas:${APP_VERSION:-latest}
+  restart: unless-stopped
+  env_file: .env.prod
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+
+services:
+  web:
+    <<: *app
+    volumes: ["media:/app/media"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://localhost:8000/healthz', headers={'Host': '${DOMAIN}'}))"]
+      interval: 30s
+      start_period: 15s
+
+  worker:
+    <<: *app
+    command: celery -A config worker --concurrency 2 --loglevel info
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME"]
+      interval: 30s
+      timeout: 20s
+      start_period: 30s
+      start_interval: 3s
+    stop_grace_period: 9m
+    volumes: ["media:/app/media"]
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: python manage.py migrate --noinput
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  # Admin assets live in the image; copy them where Caddy can serve them.
+  static:
+    <<: *app
+    restart: "no"
+    user: root
+    command: sh -c "rm -rf /static/* && cp -r /app/staticfiles/. /static/"
+    volumes: ["static:/static"]
+    depends_on: {}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - static:/srv/static:ro
+      - caddy:/data
+    depends_on:
+      web: { condition: service_healthy }
+      static: { condition: service_completed_successfully }
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: impulso
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: impulso
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "impulso"]
+      interval: 5s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGUSER: impulso
+      PGPASSWORD: ${POSTGRES_PASSWORD:?required}
+      PGDATABASE: impulso
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    entrypoint: ["/bin/sh", "/deploy/backup.sh", "loop"]
+    volumes:
+      - ./deploy:/deploy:ro
+      - ./backups:/backups
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  postgres:
+  redis:
+  media:
+  static:
+  caddy:

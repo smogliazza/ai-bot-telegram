@@ -1,0 +1,25 @@
+# End-to-end test: the whole stack against a stub of the Telegram API. See scripts/e2e_smoke.py.
+x-env: &env
+  TELEGRAM_BOT_TOKEN: "1:e2e"
+  TELEGRAM_BOT_USERNAME: impulso_e2e_bot
+  TELEGRAM_WEBHOOK_SECRET: e2e-secret
+  TELEGRAM_API_BASE_URL: http://telegram:8081
+  EXTRACTION_PROVIDER: fake
+
+services:
+  web:
+    environment: *env
+    depends_on:
+      telegram: { condition: service_healthy }
+  worker:
+    environment: *env
+  migrate:
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed_demo --telegram-id 101"
+  telegram:
+    image: impulso-facturas
+    pull_policy: never
+    command: python scripts/telegram_stub.py
+    ports: ["127.0.0.1:8081:8081"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8081/__log')"]
+      interval: 2s
