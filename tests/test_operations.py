@@ -1,11 +1,14 @@
 import json
 import logging
+import os
+import subprocess
 import sys
 from datetime import timedelta
 from io import StringIO
 from typing import Any
 
 import pytest
+from django.conf import settings as django_settings
 from django.core.management import CommandError, call_command
 from django.test import Client
 from django.utils import timezone
@@ -85,3 +88,40 @@ def test_demo_users_only_in_development(settings: Any) -> None:
     call_command("seed_demo", stdout=StringIO())
     assert User.objects.get(username="socio").telegram_user_id == 42
     assert User.objects.get(username="contador").has_perm("invoices.export_invoice")
+
+
+PROD_ENV = {
+    "DJANGO_SETTINGS_MODULE": "config.settings.prod",
+    "DJANGO_SECRET_KEY": "x" * 30 + "0123456789abcdefghijklmnopqrstuvwxyz",
+    "DJANGO_ALLOWED_HOSTS": "facturas.example.com",
+    "DATABASE_URL": "postgres://user:p%40ss@db:5433/name",
+    "REDIS_URL": "redis://redis:6379/0",
+    "TELEGRAM_BOT_TOKEN": "1:x",
+    "TELEGRAM_WEBHOOK_SECRET": "secret",
+    "EXTRACTION_PROVIDER": "claude",
+    "ANTHROPIC_API_KEY": "key",
+}
+
+
+def run_with_env(env: dict[str, str], code: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-c", f"import django; django.setup(); {code}"],
+        env={"PATH": os.environ["PATH"], **env},
+        cwd=django_settings.BASE_DIR,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_production_settings_load() -> None:
+    code = "from django.conf import settings as s; d = s.DATABASES['default']; "
+    result = run_with_env(PROD_ENV, code + "print(d['PASSWORD'], d['PORT'], s.DEBUG)")
+    assert result.stdout.split() == ["p@ss", "5433", "False"], result.stderr
+
+
+@pytest.mark.parametrize("name", [n for n in PROD_ENV if n != "DJANGO_SETTINGS_MODULE"])
+def test_production_refuses_to_start_with_missing_settings(name: str) -> None:
+    result = run_with_env({k: v for k, v in PROD_ENV.items() if k != name}, "")
+    assert result.returncode != 0
+    assert "ImproperlyConfigured" in result.stderr

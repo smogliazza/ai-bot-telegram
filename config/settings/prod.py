@@ -5,7 +5,7 @@ from config.settings.base import *
 
 DEBUG = False
 SECRET_KEY = env_required("DJANGO_SECRET_KEY")
-DATABASES = {"default": _database(env_required("DATABASE_URL"))}  # type: ignore[name-defined]
+DATABASES = {"default": database_from_url(env_required("DATABASE_URL"))}
 CELERY_BROKER_URL = env_required("REDIS_URL")
 TELEGRAM_BOT_TOKEN = env_required("TELEGRAM_BOT_TOKEN")
 TELEGRAM_WEBHOOK_SECRET = env_required("TELEGRAM_WEBHOOK_SECRET")

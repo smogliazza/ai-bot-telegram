@@ -57,7 +57,7 @@ TEMPLATES = [
 ]
 
 
-def _database(url: str) -> dict[str, Any]:
+def database_from_url(url: str) -> dict[str, Any]:
     parsed = urlparse(url)
     return {
         "ENGINE": "django.db.backends.postgresql",
@@ -72,7 +72,7 @@ def _database(url: str) -> dict[str, Any]:
 
 
 DATABASES = {
-    "default": _database(
+    "default": database_from_url(
         env("DATABASE_URL", "postgres://impulso:impulso@localhost:5432/impulso")  # dev only
     )
 }

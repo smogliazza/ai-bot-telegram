@@ -93,11 +93,11 @@ class InvoiceAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "status",
-        "issue_date",
+        "short_date",
         "issuer_name",
         "document_type",
         "full_number",
-        "currency",
+        "currency_code",
         "total",
         "issue_count",
         "uploaded_by",
@@ -151,6 +151,14 @@ class InvoiceAdmin(admin.ModelAdmin):
     @admin.display(description="número", ordering="number")
     def full_number(self, obj: Invoice) -> str:
         return f"{obj.series} {obj.number}".strip() or "-"
+
+    @admin.display(description="emisión", ordering="issue_date")
+    def short_date(self, obj: Invoice) -> str:
+        return obj.issue_date.strftime("%d/%m/%Y") if obj.issue_date else "-"
+
+    @admin.display(description="moneda", ordering="currency")
+    def currency_code(self, obj: Invoice) -> str:
+        return obj.currency or "-"
 
     @admin.display(description="problemas")
     def issue_count(self, obj: Invoice) -> str:
