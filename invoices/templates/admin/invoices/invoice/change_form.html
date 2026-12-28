@@ -1,0 +1,42 @@
+{% extends "admin/change_form.html" %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .invoice-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .invoice-preview img, .invoice-preview iframe { width: 100%; border: 1px solid var(--hairline-color); }
+  .invoice-preview iframe { height: 80vh; }
+  .invoice-issues { margin: 0; padding: 0; }
+  .invoice-issues li { list-style: none; }
+  @media (min-width: 1200px) {
+    .invoice-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .invoice-preview { position: sticky; top: 16px; align-self: start; max-height: 95vh; overflow: auto; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="invoice-layout">
+  <div>{{ block.super }}</div>
+  {% if invoice_image_url %}
+  <aside class="invoice-preview" aria-label="Imagen de la factura">
+    {% if invoice_is_pdf %}
+      <iframe src="{{ invoice_image_url }}" title="Factura en PDF"></iframe>
+    {% else %}
+      <a href="{{ invoice_image_url }}" target="_blank" rel="noopener">
+        <img src="{{ invoice_image_url }}" alt="Foto de la factura">
+      </a>
+    {% endif %}
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block submit_buttons_bottom %}
+{{ block.super }}
+{% if has_change_permission and show_confirm or has_change_permission and show_reject %}
+<div class="submit-row">
+  {% if show_confirm %}<input type="submit" name="_confirm" value="Guardar y confirmar">{% endif %}
+  {% if show_reject %}<input type="submit" name="_reject" value="Descartar factura">{% endif %}
+</div>
+{% endif %}
+{% endblock %}
