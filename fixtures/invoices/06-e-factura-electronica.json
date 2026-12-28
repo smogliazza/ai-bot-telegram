@@ -1,0 +1,31 @@
+{
+  "document_type": "e_factura",
+  "series": "A",
+  "number": "90871",
+  "issue_date": "2026-12-10",
+  "issuer_rut": "210606000011",
+  "issuer_name": "Electrónica Ohm Ficticia SA",
+  "recipient_rut": "160999000012",
+  "currency": "UYU",
+  "subtotal": "9930.00",
+  "vat_basic": "2184.60",
+  "vat_minimum": "",
+  "exempt": "",
+  "total": "12114.60",
+  "payment_method": "Transferencia",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Router WiFi 6",
+      "quantity": "2",
+      "unit_price": "3890.00",
+      "amount": "7780.00"
+    },
+    {
+      "description": "Switch 8 puertos",
+      "quantity": "1",
+      "unit_price": "2150.00",
+      "amount": "2150.00"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "document_type": "e_factura",
+  "series": "A",
+  "number": "5521",
+  "issue_date": "2026-12-05",
+  "issuer_rut": "210303000015",
+  "issuer_name": "Nube Imaginaria SAS",
+  "recipient_rut": "160999000012",
+  "currency": "USD",
+  "subtotal": "97.50",
+  "vat_basic": "21.45",
+  "vat_minimum": "",
+  "exempt": "",
+  "total": "118.95",
+  "payment_method": "Crédito",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Servidor virtual mensual",
+      "quantity": "1",
+      "unit_price": "85.00",
+      "amount": "85.00"
+    },
+    {
+      "description": "Backup 100 GB",
+      "quantity": "1",
+      "unit_price": "12.50",
+      "amount": "12.50"
+    }
+  ]
+}

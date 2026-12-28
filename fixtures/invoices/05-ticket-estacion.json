@@ -1,0 +1,25 @@
+{
+  "document_type": "ticket",
+  "series": "",
+  "number": "45120",
+  "issue_date": "2026-12-09",
+  "issuer_rut": "160505000016",
+  "issuer_name": "Estación Ruta Inexistente",
+  "recipient_rut": "",
+  "currency": "UYU",
+  "subtotal": "",
+  "vat_basic": "",
+  "vat_minimum": "",
+  "exempt": "2346.00",
+  "total": "2346.00",
+  "payment_method": "Débito",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Nafta super (exento)",
+      "quantity": "30",
+      "unit_price": "78.20",
+      "amount": "2346.00"
+    }
+  ]
+}

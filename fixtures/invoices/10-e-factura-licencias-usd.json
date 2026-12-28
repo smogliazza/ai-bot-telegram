@@ -1,0 +1,25 @@
+{
+  "document_type": "e_factura",
+  "series": "A",
+  "number": "7702",
+  "issue_date": "2026-12-20",
+  "issuer_rut": "211010010015",
+  "issuer_name": "Software de Fantasía SA",
+  "recipient_rut": "160999000012",
+  "currency": "USD",
+  "subtotal": "447.00",
+  "vat_basic": "98.34",
+  "vat_minimum": "",
+  "exempt": "",
+  "total": "545.34",
+  "payment_method": "Crédito",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Licencia anual IDE",
+      "quantity": "3",
+      "unit_price": "149.00",
+      "amount": "447.00"
+    }
+  ]
+}

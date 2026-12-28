@@ -1,0 +1,31 @@
+{
+  "document_type": "paper_invoice",
+  "series": "B",
+  "number": "1609",
+  "issue_date": "2026-12-18",
+  "issuer_rut": "160909000018",
+  "issuer_name": "Comedor La Olla Imaginaria",
+  "recipient_rut": "",
+  "currency": "UYU",
+  "subtotal": "2020.00",
+  "vat_basic": "61.60",
+  "vat_minimum": "174.00",
+  "exempt": "",
+  "total": "2255.60",
+  "payment_method": "Contado",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Menú del día",
+      "quantity": "6",
+      "unit_price": "290.00",
+      "amount": "1740.00"
+    },
+    {
+      "description": "Refresco 1.5L",
+      "quantity": "2",
+      "unit_price": "140.00",
+      "amount": "280.00"
+    }
+  ]
+}
