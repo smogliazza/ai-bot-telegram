@@ -1,0 +1,25 @@
+{
+  "document_type": "paper_invoice",
+  "series": "C",
+  "number": "771",
+  "issue_date": "2026-12-07",
+  "issuer_rut": "160404000010",
+  "issuer_name": "Imprenta Tinta de Mentira",
+  "recipient_rut": "160999000012",
+  "currency": "UYU",
+  "subtotal": "2400.00",
+  "vat_basic": "528.00",
+  "vat_minimum": "",
+  "exempt": "",
+  "total": "2928.00",
+  "payment_method": "Contado",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Folletos A5 color",
+      "quantity": "500",
+      "unit_price": "4.80",
+      "amount": "2400.00"
+    }
+  ]
+}

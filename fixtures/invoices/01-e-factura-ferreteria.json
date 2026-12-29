@@ -1,0 +1,31 @@
+{
+  "document_type": "e_factura",
+  "series": "A",
+  "number": "10234",
+  "issue_date": "2026-12-02",
+  "issuer_rut": "160101000014",
+  "issuer_name": "Ferretería El Tornillo Ficticio SRL",
+  "recipient_rut": "160999000012",
+  "currency": "UYU",
+  "subtotal": "3850.00",
+  "vat_basic": "847.00",
+  "vat_minimum": "",
+  "exempt": "",
+  "total": "4697.00",
+  "payment_method": "Crédito",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Cable UTP cat6 (m)",
+      "quantity": "100",
+      "unit_price": "32.50",
+      "amount": "3250.00"
+    },
+    {
+      "description": "Conector RJ45",
+      "quantity": "50",
+      "unit_price": "12.00",
+      "amount": "600.00"
+    }
+  ]
+}

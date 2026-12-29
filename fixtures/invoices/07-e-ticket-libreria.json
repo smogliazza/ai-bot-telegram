@@ -1,0 +1,31 @@
+{
+  "document_type": "e_ticket",
+  "series": "A",
+  "number": "31415",
+  "issue_date": "2026-12-12",
+  "issuer_rut": "160707000017",
+  "issuer_name": "Librería Página en Blanco",
+  "recipient_rut": "",
+  "currency": "UYU",
+  "subtotal": "860.00",
+  "vat_basic": "189.20",
+  "vat_minimum": "",
+  "exempt": "1450.00",
+  "total": "2499.20",
+  "payment_method": "Contado",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Libro técnico (exento)",
+      "quantity": "1",
+      "unit_price": "1450.00",
+      "amount": "1450.00"
+    },
+    {
+      "description": "Resma A4",
+      "quantity": "4",
+      "unit_price": "215.00",
+      "amount": "860.00"
+    }
+  ]
+}

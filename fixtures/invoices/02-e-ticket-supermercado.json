@@ -1,0 +1,37 @@
+{
+  "document_type": "e_ticket",
+  "series": "B",
+  "number": "883120",
+  "issue_date": "2026-12-03",
+  "issuer_rut": "210202010015",
+  "issuer_name": "Supermercado Inventado SA",
+  "recipient_rut": "",
+  "currency": "UYU",
+  "subtotal": "1350.00",
+  "vat_basic": "178.20",
+  "vat_minimum": "54.00",
+  "exempt": "",
+  "total": "1582.20",
+  "payment_method": "Contado",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Café molido 500g",
+      "quantity": "2",
+      "unit_price": "310.00",
+      "amount": "620.00"
+    },
+    {
+      "description": "Yerba 1kg",
+      "quantity": "3",
+      "unit_price": "180.00",
+      "amount": "540.00"
+    },
+    {
+      "description": "Agua 6L",
+      "quantity": "2",
+      "unit_price": "95.00",
+      "amount": "190.00"
+    }
+  ]
+}

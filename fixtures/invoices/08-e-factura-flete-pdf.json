@@ -1,0 +1,25 @@
+{
+  "document_type": "e_factura",
+  "series": "A",
+  "number": "2048",
+  "issue_date": "2026-12-15",
+  "issuer_rut": "160808000012",
+  "issuer_name": "Fletes Camino Supuesto SRL",
+  "recipient_rut": "160999000012",
+  "currency": "UYU",
+  "subtotal": "7800.00",
+  "vat_basic": "1716.00",
+  "vat_minimum": "",
+  "exempt": "",
+  "total": "9516.00",
+  "payment_method": "Crédito",
+  "notes": "",
+  "lines": [
+    {
+      "description": "Flete Salto - Montevideo",
+      "quantity": "1",
+      "unit_price": "7800.00",
+      "amount": "7800.00"
+    }
+  ]
+}

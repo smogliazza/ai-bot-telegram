@@ -1,0 +1,101 @@
+# Development. `docker compose up` works without any .env: extraction uses the fake provider.
+name: impulso-facturas
+
+x-app: &app
+  build: .
+  image: impulso-facturas
+  environment: &env
+    DJANGO_SETTINGS_MODULE: config.settings.dev
+    DATABASE_URL: postgres://impulso:impulso@postgres:5432/impulso
+    REDIS_URL: redis://redis:6379/0
+    STORAGE_BACKEND: s3
+    S3_BUCKET: facturas
+    S3_ENDPOINT_URL: http://minio:9000
+    S3_REGION: us-east-1
+    S3_ACCESS_KEY_ID: minio-dev
+    S3_SECRET_ACCESS_KEY: minio-dev-secret
+    S3_ADDRESSING_STYLE: path
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+    TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+    TELEGRAM_API_BASE_URL: ${TELEGRAM_API_BASE_URL:-}
+    EXTRACTION_PROVIDER: ${EXTRACTION_PROVIDER:-fake}
+    EXTRACTION_MODEL: ${EXTRACTION_MODEL:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+services:
+  web:
+    <<: *app
+    command: python manage.py runserver 0.0.0.0:8000
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      minio: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/readyz')"]
+      interval: 10s
+      start_period: 10s
+
+  worker:
+    <<: *app
+    command: celery -A config worker --concurrency 2 --loglevel info
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME"]
+      interval: 30s
+      timeout: 20s
+      start_period: 30s
+      start_interval: 3s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      minio: { condition: service_healthy }
+
+  # Polls Telegram, so no public URL is needed: docker compose --profile bot up
+  bot:
+    <<: *app
+    profiles: [bot]
+    command: python manage.py run_bot
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  migrate:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed_demo"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: impulso
+      POSTGRES_PASSWORD: impulso
+      POSTGRES_DB: impulso
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "impulso"]
+      interval: 3s
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+
+  minio:
+    image: ${MINIO_IMAGE:-bitnamilegacy/minio@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c}
+    environment:
+      MINIO_ROOT_USER: minio-dev
+      MINIO_ROOT_PASSWORD: minio-dev-secret
+      MINIO_DEFAULT_BUCKETS: facturas
+    ports: ["127.0.0.1:9001:9001"]
+    volumes: ["minio:/bitnami/minio/data"]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      start_period: 5s
+
+volumes:
+  postgres:
+  minio:
